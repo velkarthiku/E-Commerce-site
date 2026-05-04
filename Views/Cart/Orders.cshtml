@@ -1,0 +1,64 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<h2 class="mb-3">Order History</h2>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No orders yet. Place your first order now.</div>
+    <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Shop Products</a>
+}
+else
+{
+    @foreach (var order in Model)
+    {
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>Order #@order.OrderNumber</strong>
+                    <div class="text-muted small">@order.OrderedAt.ToString("dd MMM yyyy, hh:mm tt")</div>
+                </div>
+                <div>
+                    <span class="badge text-bg-primary">@order.PaymentMethod</span>
+                    <span class="badge text-bg-success">@order.PaymentStatus</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Customer:</strong> @order.CustomerName</p>
+                <p class="mb-1"><strong>Email:</strong> @order.Email</p>
+                <p class="mb-1"><strong>Phone:</strong> @order.PhoneNumber</p>
+                <p class="mb-3"><strong>Address:</strong> @order.Address, @order.City - @order.Pincode</p>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Line Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in order.Items)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td>@item.Quantity</td>
+                                <td>Rs. @item.LineTotal.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="text-end">
+                    <div>Subtotal: Rs. @order.Subtotal.ToString("N0")</div>
+                    <div class="text-success">Discount: - Rs. @order.DiscountAmount.ToString("N0") (@order.AppliedCouponCode)</div>
+                    <div>Tax: Rs. @order.TaxAmount.ToString("N0")</div>
+                    <div>Shipping: Rs. @order.ShippingAmount.ToString("N0")</div>
+                    <div class="fw-bold fs-5">Total: Rs. @order.TotalAmount.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+    }
+}

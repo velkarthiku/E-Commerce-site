@@ -1,0 +1,150 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Cart";
+    var subtotal = Model.Subtotal;
+    var discount = Model.DiscountAmount;
+    var tax = Model.TaxAmount;
+    var shipping = Model.ShippingAmount;
+    var finalTotal = Model.GrandTotal;
+    var suggestions = ViewBag.Suggestions as List<Product> ?? [];
+}
+
+<h2 class="mb-3">Your Cart</h2>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">Your cart is empty. Add some products first.</div>
+    <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Go to Products</a>
+}
+
+@if (suggestions.Count > 0)
+{
+    <section class="mt-5">
+        <h4 class="mb-3">AI Suggestions For You</h4>
+        <div class="row">
+            @foreach (var product in suggestions)
+            {
+                <div class="col-md-3 mb-3">
+                    <div class="card product-card h-100">
+                        <img src="@product.ImageUrl" class="card-img-top product-image" alt="@product.Name" />
+                        <div class="card-body">
+                            <h6>@product.Name</h6>
+                            <p class="small text-muted">@product.Category</p>
+                            <p class="fw-semibold">Rs. @product.Price.ToString("N0")</p>
+                            <form asp-controller="Products" asp-action="AddToCart" method="post">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <button class="btn btn-sm btn-primary" type="submit">Add</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+else
+{
+    @if (TempData["CouponMessage"] is string message)
+    {
+        <div class="alert @(TempData["CouponSuccess"] as bool? == true ? "alert-success" : "alert-warning")">
+            @message
+        </div>
+    }
+
+    <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-body">
+            <form asp-action="ApplyCoupon" method="post" class="row g-2">
+                <div class="col-md-5">
+                    <label class="form-label mb-1">Apply Coupon</label>
+                    <input type="text" name="couponCode" value="@Model.AppliedCouponCode" class="form-control" placeholder="Try SAVE10 or WELCOME5" />
+                </div>
+                <div class="col-md-2 d-grid align-self-end">
+                    <button class="btn btn-primary" type="submit">Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="@item.Product.ImageUrl" alt="@item.Product.Name" width="70" height="70" class="rounded object-fit-cover" />
+                                    <div>
+                                        <div class="fw-semibold">@item.Product.Name</div>
+                                        <small class="text-muted">@item.Product.Category</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Rs. @item.Product.Price.ToString("N0")</td>
+                            <td>
+                                <form asp-action="UpdateQuantity" method="post" class="d-flex align-items-center gap-2">
+                                    <input type="hidden" name="productId" value="@item.Product.Id" />
+                                    <input type="number" name="quantity" min="1" max="@item.Product.StockQuantity" value="@item.Quantity" class="form-control form-control-sm" style="width:80px" />
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Update</button>
+                                </form>
+                            </td>
+                            <td>Rs. @item.LineTotal.ToString("N0")</td>
+                            <td>
+                                <form asp-action="Remove" method="post">
+                                    <input type="hidden" name="productId" value="@item.Product.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Price Details</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>Rs. @subtotal.ToString("N0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>Discount</span>
+                        <span>- Rs. @discount.ToString("N0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax (5%)</span>
+                        <span>Rs. @tax.ToString("N0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping</span>
+                        <span>Rs. @shipping.ToString("N0")</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between fw-bold mb-3">
+                        <span>Total</span>
+                        <span>Rs. @finalTotal.ToString("N0")</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a asp-action="Checkout" class="btn btn-success">Proceed to Checkout</a>
+                        <form asp-action="Clear" method="post" class="d-grid">
+                            <button type="submit" class="btn btn-outline-danger">Clear Cart</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

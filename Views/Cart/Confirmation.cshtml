@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<div class="alert alert-success mt-4">
+    <h4>Order placed successfully.</h4>
+    <p>Your order number is <strong>#@ViewBag.OrderNumber</strong>.</p>
+</div>
+
+<a class="btn btn-primary" asp-controller="Products" asp-action="Index">Continue Shopping</a>
+<a class="btn btn-outline-secondary" asp-controller="Cart" asp-action="Orders">View Orders</a>
